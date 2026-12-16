@@ -18,7 +18,7 @@ Template / CDK implementation — deploy with `deploy.sh` using your own `config
 | `aws-cdk-calendar` | Calendar CRUD (separate stack) |
 | `music-player-893` | Example consumer (iOS) |
 | `web-app-893` | Generic forkable web frontend |
-| `video-convert-893` | Family DVD ingest + ffmpeg convert |
+| `aws-cdk-video-convert` | Family DVD ingest + ffmpeg convert |
 | `mileage-expense-tracker-893` | Separate MET stack |
 
 ## What this stack owns
