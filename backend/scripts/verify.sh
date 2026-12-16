@@ -1,6 +1,6 @@
 #!/bin/bash
 # backend/scripts/verify.sh
-# Verifies the deployed dropbox-893 stack by testing every API endpoint.
+# Verifies the deployed aws-cdk-dropbox stack by testing every API endpoint.
 #
 # Usage:
 #   ./scripts/verify.sh --email your@email.com --password yourpassword
@@ -48,7 +48,7 @@ PASS=0; FAIL=0
 
 echo ""
 echo "╔══════════════════════════════════════════════╗"
-echo "║        dropbox-893 — Verify Deployment       ║"
+echo "║      aws-cdk-dropbox — Verify Deployment     ║"
 echo "╚══════════════════════════════════════════════╝"
 echo ""
 echo "  API URL:    $API_URL"
@@ -105,7 +105,7 @@ else
   fail "GET ${API_URL}albums (expected HTTP 200, got HTTP ${ALBUMS_HTTP})"
   echo ""
   echo "  ⚠️  If you see HTTP 403 here: API Gateway has no /albums resource yet."
-  echo "      Deploy backend from dropbox-893: cd backend && ./scripts/deploy.sh"
+  echo "      Deploy backend from aws-cdk-dropbox: cd backend && ./scripts/deploy.sh"
   echo "      Amplify-only deploy does NOT create API routes."
 fi
 
@@ -232,7 +232,7 @@ echo "  ────────────────────────
 TOTAL=$((PASS + FAIL))
 echo "  Results: ${PASS}/${TOTAL} passed"
 if [ "$FAIL" -eq 0 ]; then
-  echo "  ✅ All checks passed — dropbox-893 is working correctly"
+  echo "  ✅ All checks passed — aws-cdk-dropbox is working correctly"
 else
   echo "  ❌ ${FAIL} check(s) failed — review output above"
 fi

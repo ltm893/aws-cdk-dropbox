@@ -1,6 +1,6 @@
-# dropbox-893
+# aws-cdk-dropbox
 
-CDK add-on that deploys a **private file-manager API** (Cognito-protected) and a **public slideshow API** on top of an existing **Cognito User Pool** and **S3 buckets**. Intended to sit beside **`cognito-s3-stack-893`** (or any deployment that gives you a pool + buckets).
+CDK add-on that deploys a **private file-manager API** (Cognito-protected) and a **public slideshow API** on top of an existing **Cognito User Pool** and **S3 buckets**. Intended to sit beside **`aws-cdk-cognito-s3-base`** (or any deployment that gives you a pool + buckets).
 
 Amplify is **not** used for this backend — run **`deploy.sh`** from your machine or CI; APIs are **API Gateway + Lambda**.
 
@@ -25,12 +25,12 @@ S3 buckets are **referenced only**; this stack does **not** create or delete the
 ## Quick start
 
 ```bash
-git clone <your-fork-or-repo-url>
-cd dropbox-893/backend
+git clone https://github.com/ltm893/aws-cdk-dropbox.git
+cd aws-cdk-dropbox/backend
 
 cp bin/config.example.ts bin/config.ts
 # Edit bin/config.ts — set userPoolId, privateBucket, publicBucket.
-# id comes from the sibling cognito-s3-stack-893/base/bin/config.ts.
+# id comes from the sibling aws-cdk-cognito-s3-base/base/bin/config.ts.
 # and optionally publicSlideshowPrefix (e.g. "images/" when albums sit under that prefix).
 
 npm install
@@ -54,7 +54,7 @@ From `backend/`:
 
 ## Integrating with the base stack
 
-If you use **cognito-s3-stack-893**, deploy that first. `id` is read from that repo's `base/bin/config.ts` when this config omits it. Take **`user_pool_id`** and bucket names from **`base_outputs.json`** into **`bin/config.ts`**.
+If you use **aws-cdk-cognito-s3-base**, deploy that first. `id` is read from that repo's `base/bin/config.ts` when this config omits it. Take **`user_pool_id`** and bucket names from **`base_outputs.json`** into **`bin/config.ts`**.
 
 `deploy.sh` creates the app client `{id}-dropbox-client` with `ALLOW_USER_PASSWORD_AUTH` and writes it to **`dropbox_outputs.json`**. The website copies these fields into Amplify:
 

@@ -1,9 +1,9 @@
-# CONTEXT.md — dropbox-893
+# CONTEXT.md — aws-cdk-dropbox
 # Read this first at the start of every session.
 # Last updated: 2026-10-19
 
 ## What this repo is
-Standalone add-on for cognito-s3-stack-893.
+Standalone add-on for aws-cdk-cognito-s3-base.
 Provides private file manager API and public slideshow API (`/albums`).
 Typically consumed by a forkable web frontend (e.g. web-app-893) and mobile apps that share the same Cognito pool and private bucket.
 
@@ -13,8 +13,8 @@ Template / CDK implementation — deploy with `deploy.sh` using your own `config
 ## Part of the add-on family (conceptual)
 | Repo | Description |
 |------|-------------|
-| `cognito-s3-stack-893` | Base: Cognito + S3 |
-| `dropbox-893` | Private file manager + slideshow — **this repo** |
+| `aws-cdk-cognito-s3-base` | Base: Cognito + S3 |
+| `aws-cdk-dropbox` | Private file manager + slideshow — **this repo** |
 | `calendar-893` | Calendar CRUD (separate stack) |
 | `music-player-893` | Example consumer (iOS) |
 | `web-app-893` | Generic forkable web frontend |
@@ -40,7 +40,7 @@ Slideshow album layout is controlled by **`publicSlideshowPrefix`** in `config.t
 - Uploads:   900 seconds (15 minutes)
 
 ## Example resource naming (after deploy)
-`{id}` is the `id` in `cognito-s3-stack-893/base/bin/config.ts` when this config omits it. An `id` already set here is kept.
+`{id}` is the `id` in `aws-cdk-cognito-s3-base/base/bin/config.ts` when this config omits it. An `id` already set here is kept.
 
 - Stack: `DropboxStack-{id}`
 - API Gateway name: `{id}-dropbox-api`
@@ -51,7 +51,7 @@ Fill in real IDs only in **gitignored** `backend/bin/config.ts` — never commit
 ## Example `config.ts` shape (do not copy real IDs into git)
 ```ts
 export const config = {
-  // id comes from cognito-s3-stack-893/base/bin/config.ts
+  // id comes from aws-cdk-cognito-s3-base/base/bin/config.ts
   awsRegion:     "us-east-1",
   userPoolId:    "us-east-1_XXXXXXXXX",
   privateBucket: "your-private-bucket-name",
@@ -109,7 +109,7 @@ The Mine menu item is **Share on DLIV** in `web-app-893`. Deploy this API from `
 
 ## Structure
 ```
-dropbox-893/
+aws-cdk-dropbox/
 ├── backend/
 │   ├── bin/
 │   │   ├── app.ts
