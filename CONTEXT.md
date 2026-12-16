@@ -5,7 +5,7 @@
 ## What this repo is
 Standalone add-on for aws-cdk-cognito-s3-base.
 Provides private file manager API and public slideshow API (`/albums`).
-Typically consumed by a forkable web frontend (e.g. web-app-893) and mobile apps that share the same Cognito pool and private bucket.
+Typically consumed by a forkable web frontend (e.g. amplify-web-app) and mobile apps that share the same Cognito pool and private bucket.
 
 ## Status
 Template / CDK implementation — deploy with `deploy.sh` using your own `config.ts`.
@@ -17,7 +17,7 @@ Template / CDK implementation — deploy with `deploy.sh` using your own `config
 | `aws-cdk-dropbox` | Private file manager + slideshow — **this repo** |
 | `aws-cdk-calendar` | Calendar CRUD (separate stack) |
 | `music-player-893` | Example consumer (iOS) |
-| `web-app-893` | Generic forkable web frontend |
+| `amplify-web-app` | Generic forkable web frontend |
 | `aws-cdk-video-convert` | Family DVD ingest + ffmpeg convert |
 | `mileage-expense-tracker-893` | Separate MET stack |
 
@@ -99,7 +99,7 @@ The copy is placed under a folder named for the sharer. The name comes from the 
 
 Each copied object stores S3 user metadata `owner` set to the caller's Cognito sub. Only that user can remove or empty that shared copy. `POST /files` rejects any key outside `users/{sub}/`, so All DLIV Users receives new files and folders only through `POST /files/share`. `PATCH /files` still rejects a rename of shared Music, Photos, or any file that is not a video. A video file under `Videos/` (`.mp4`, `.m4v`, `.mov`, or `.webm`) can be renamed in place or moved to another folder that also starts with `Videos/`. Shared objects already there with no `owner` metadata can still be removed by any signed-in user.
 
-The Mine menu item is **Share on DLIV** in `web-app-893`. Deploy this API from `backend/` with `./scripts/deploy.sh`. That updates the API the site already calls. The menu is static JavaScript, so it appears only after Amplify rebuilds `dliv-web` and `scripts/assemble.sh` clones the `web-app-893` branch named by `TEMPLATE_REF`. A push to `web-app-893` does not start that build.
+The Mine menu item is **Share on DLIV** in `amplify-web-app`. Deploy this API from `backend/` with `./scripts/deploy.sh`. That updates the API the site already calls. The menu is static JavaScript, so it appears only after Amplify rebuilds `dliv-web` and `scripts/assemble.sh` clones the `amplify-web-app` branch named by `TEMPLATE_REF`. A push to `amplify-web-app` does not start that build.
 
 ## API routes — slideshow (public)
 | Method | Path | Auth | Description |
