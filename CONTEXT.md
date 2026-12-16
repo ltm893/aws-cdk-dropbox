@@ -19,7 +19,7 @@ Template / CDK implementation — deploy with `deploy.sh` using your own `config
 | `music-player-893` | Example consumer (iOS) |
 | `amplify-web-app` | Generic forkable web frontend |
 | `aws-cdk-video-convert` | Family DVD ingest + ffmpeg convert |
-| `mileage-expense-tracker-893` | Separate MET stack |
+| `mileage-expense-tracker` | Separate MET stack |
 
 ## What this stack owns
 - API Gateway (idempotent when used with `deploy.sh` logical-ID pinning)
