@@ -16,7 +16,7 @@ Template / CDK implementation — deploy with `deploy.sh` using your own `config
 | `aws-cdk-cognito-s3-base` | Base: Cognito + S3 |
 | `aws-cdk-dropbox` | Private file manager + slideshow — **this repo** |
 | `aws-cdk-calendar` | Calendar CRUD (separate stack) |
-| `music-player-893` | Example consumer (iOS) |
+| `ios-music-player` | Example consumer (iOS) |
 | `amplify-web-app` | Generic forkable web frontend |
 | `aws-cdk-video-convert` | Family DVD ingest + ffmpeg convert |
 | `mileage-expense-tracker` | Separate MET stack |
