@@ -20,13 +20,49 @@ export function shareOwnerFolderName(claims) {
   return folder;
 }
 
+export function cognitoGroupsFromClaims(claims) {
+  const raw = (claims || {})["cognito:groups"];
+  if (raw == null || raw === "") return [];
+  if (Array.isArray(raw)) {
+    return raw.flatMap((item) => cognitoGroupsFromClaims({ "cognito:groups": item }));
+  }
+  const text = String(raw).trim();
+  if (!text) return [];
+  if (text.startsWith("[") && text.endsWith("]")) {
+    try {
+      const parsed = JSON.parse(text);
+      if (Array.isArray(parsed)) {
+        return parsed.map((group) => String(group).trim()).filter(Boolean);
+      }
+    } catch {
+      // API Gateway may pass a bracketed list that is not JSON.
+    }
+    return text
+      .slice(1, -1)
+      .split(/[,\s]+/)
+      .map((group) => group.replace(/^["']|["']$/g, "").trim())
+      .filter(Boolean);
+  }
+  return text.split(/[,\s]+/).map((group) => group.trim()).filter(Boolean);
+}
+
+export function callerIsAdmin(claims) {
+  return cognitoGroupsFromClaims(claims).includes("admin");
+}
+
+export function shareOwnerFolderForCaller(claims, userId) {
+  const c = claims || {};
+  if (callerIsAdmin(c)) return "";
+  return shareOwnerFolderName({ ...c, sub: userId || c.sub });
+}
+
 export function shareDestForKey(fromKey, userId, libraries = DEFAULT_LIBRARIES, ownerFolder) {
   const raw = String(fromKey || "").replace(/^\/+/, "");
   const user = String(userId || "").trim();
   const owner = String(ownerFolder || "").trim();
   if (!user) fail(401, "Sign in required");
   if (!raw) fail(400, "Choose a file or folder to share.");
-  if (!owner || owner.includes("/") || owner === "." || owner === "..") {
+  if (owner && (owner.includes("/") || owner === "." || owner === "..")) {
     fail(400, "Your account needs a name before sharing.");
   }
   const root = `users/${user}/`;
@@ -36,9 +72,10 @@ export function shareDestForKey(fromKey, userId, libraries = DEFAULT_LIBRARIES, 
   if (!lib) fail(400, "Only Music, Photos, and Videos can be shared with all DLIV users.");
   if (rest === lib) fail(400, "Choose a file or folder inside the library.");
   const folder = raw.endsWith("/");
+  const inside = rest.slice(lib.length);
   return {
     fromKey: raw,
-    destKey: `${lib}${owner}/${rest.slice(lib.length)}`,
+    destKey: owner ? `${lib}${owner}/${inside}` : `${lib}${inside}`,
     folder,
     library: lib.slice(0, -1),
     owner,

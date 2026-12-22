@@ -6,7 +6,7 @@ Amplify is **not** used for this backend — run **`deploy.sh`** from your machi
 
 ## Features
 
-- **`/files`** — list, presigned upload/download, delete, and `POST /files/share` (private bucket; Cognito JWT). Uploads stay in the caller's library. Share copies a Music, Photos, or Videos file or folder into `{library}/{name}/`, using the account name or the email name. The personal copy stays, and only that user can remove the shared copy. A video under `Videos/` can be renamed or moved to another folder under `Videos/`. Other shared files cannot.
+- **`/files`** — list, presigned upload/download, delete, and `POST /files/share` (private bucket; Cognito JWT). Uploads stay in the caller's library. Share copies a Music, Photos, or Videos file or folder into All DLIV Users. A caller in the Cognito `admin` group writes `{library}/…` with no sharer folder. Any other caller writes `{library}/{name}/`, using the account name or the email name. The personal copy stays, and only that user can remove the shared copy. Existing shared objects stay where they are. A video under `Videos/` can be renamed or moved to another folder under `Videos/`. Other shared files cannot. Live API path changes take effect after `backend/scripts/deploy.sh`.
 - **`GET /albums`** — list album prefixes (public bucket; no auth)
 - **`GET /albums/{album}`** — list image URLs in an album (public bucket; no auth)
 - **`GET /demos`** — list public images, PDFs, and MP4s under `demos/` (no auth)

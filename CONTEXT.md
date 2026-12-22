@@ -1,6 +1,6 @@
 # CONTEXT.md — aws-cdk-dropbox
 # Read this first at the start of every session.
-# Last updated: 2026-10-19
+# Last updated: 2026-12-22
 
 ## What this repo is
 Standalone add-on for aws-cdk-cognito-s3-base.
@@ -85,7 +85,7 @@ cd backend
 | GET | /files | Cognito | List files and folders (`hasMp3s`, `hasImages`, `hasFiles`, `hasSubFolders`) |
 | GET | /files?prefix=X | Cognito | List with prefix |
 | POST | /files | Cognito | Get presigned upload URL (15min). The key must be under the caller's `users/{sub}/` library |
-| POST | /files/share | Cognito | Copy a Mine Music, Photos, or Videos file or folder into `{library}/{sharer name}/` |
+| POST | /files/share | Cognito | Copy a Mine Music, Photos, or Videos file or folder into All DLIV Users. Admin callers write `{library}/…`. Other callers write `{library}/{sharer name}/` |
 | GET | /files/{key+} | Cognito | Get presigned download URL (12hr) |
 | PATCH | /files | Cognito | Rename in place, or move inside the caller's `users/{sub}/` when `destPrefix` is set. Music, Photos, and Videos roots stay put. A video under `Videos/` can be renamed or moved to another folder under `Videos/` |
 | DELETE | /files/{key+} | Cognito | Delete single file. A shared copy can be deleted only by the user who shared it |
@@ -95,11 +95,11 @@ cd backend
 ## Share with all DLIV users
 `POST /files/share` with `{ "key": "users/{sub}/Videos/Camping/clip.mp4" }`, or a folder key that ends in `/`. The caller must own that key, and it must sit inside their `Music/`, `Photos/`, or `Videos/` library, not on the library root itself.
 
-The copy is placed under a folder named for the sharer. The name comes from the account name, or the email name when no account name is set: `users/{sub}/Videos/Camping/clip.mp4` becomes `Videos/Wenner2026/Camping/clip.mp4`. A folder can be shared when it contains files and no folders inside it. That copy includes those files. The personal original stays. If that shared file or folder already exists, the call returns 409 and copies nothing. Files larger than 5 GB are rejected.
+The destination depends on the caller's Cognito groups from `event.requestContext.authorizer.claims["cognito:groups"]`. API Gateway may pass that claim as a string or an array. A caller whose groups include `admin` shares without a sharer prefix: `users/{sub}/Videos/Camping/clip.mp4` becomes `Videos/Camping/clip.mp4`, `users/{sub}/Photos/Florence/` becomes `Photos/Florence/`, and `users/{sub}/Music/1973 Rupert/track.mp3` becomes `Music/1973 Rupert/track.mp3`. Any other caller still gets a folder named for the sharer. The name comes from the account name, or the email name when no account name is set: `users/{sub}/Videos/Camping/clip.mp4` becomes `Videos/Wenner2026/Camping/clip.mp4`. The handler reads the group from the Cognito authorizer claims only. A folder can be shared when it contains files and no folders inside it. That copy includes those files. The personal original stays. If that shared file or folder already exists, the call returns 409 and copies nothing. Files larger than 5 GB are rejected. Existing shared objects stay where they are.
 
 Each copied object stores S3 user metadata `owner` set to the caller's Cognito sub. Only that user can remove or empty that shared copy. `POST /files` rejects any key outside `users/{sub}/`, so All DLIV Users receives new files and folders only through `POST /files/share`. `PATCH /files` still rejects a rename of shared Music, Photos, or any file that is not a video. A video file under `Videos/` (`.mp4`, `.m4v`, `.mov`, or `.webm`) can be renamed in place or moved to another folder that also starts with `Videos/`. Shared objects already there with no `owner` metadata can still be removed by any signed-in user.
 
-The Mine menu item is **Share on DLIV** in `amplify-web-app`. Deploy this API from `backend/` with `./scripts/deploy.sh`. That updates the API the site already calls. The menu is static JavaScript, so it appears only after Amplify rebuilds `dliv-web` and `scripts/assemble.sh` clones the `amplify-web-app` branch named by `TEMPLATE_REF`. A push to `amplify-web-app` does not start that build.
+The Mine menu item is **Share on DLIV** in `amplify-web-app`. Deploy this API from `backend/` with `./scripts/deploy.sh`. That updates the API the site already calls, including the admin share path. The website Share on DLIV menu does not need a rebuild for this path change. The menu is static JavaScript, so it appears only after Amplify rebuilds `dliv-web` and `scripts/assemble.sh` clones the `amplify-web-app` branch named by `TEMPLATE_REF`. A push to `amplify-web-app` does not start that build.
 
 ## API routes — slideshow (public)
 | Method | Path | Auth | Description |
