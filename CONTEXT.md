@@ -1,11 +1,11 @@
-# CONTEXT.md — dropbox-893
+# CONTEXT.md — aws-cdk-dropbox
 # Read this first at the start of every session.
-# Last updated: 2026-10-19
+# Last updated: 2026-12-22
 
 ## What this repo is
-Standalone add-on for cognito-s3-stack-893.
+Standalone add-on for aws-cdk-cognito-s3-base.
 Provides private file manager API and public slideshow API (`/albums`).
-Typically consumed by a forkable web frontend (e.g. web-app-893) and mobile apps that share the same Cognito pool and private bucket.
+Typically consumed by a forkable web frontend (e.g. amplify-web-app) and mobile apps that share the same Cognito pool and private bucket.
 
 ## Status
 Template / CDK implementation — deploy with `deploy.sh` using your own `config.ts`.
@@ -13,13 +13,13 @@ Template / CDK implementation — deploy with `deploy.sh` using your own `config
 ## Part of the add-on family (conceptual)
 | Repo | Description |
 |------|-------------|
-| `cognito-s3-stack-893` | Base: Cognito + S3 |
-| `dropbox-893` | Private file manager + slideshow — **this repo** |
-| `calendar-893` | Calendar CRUD (separate stack) |
-| `music-player-893` | Example consumer (iOS) |
-| `web-app-893` | Generic forkable web frontend |
-| `video-convert-893` | Family DVD ingest + ffmpeg convert |
-| `mileage-expense-tracker-893` | Separate MET stack |
+| `aws-cdk-cognito-s3-base` | Base: Cognito + S3 |
+| `aws-cdk-dropbox` | Private file manager + slideshow — **this repo** |
+| `aws-cdk-calendar` | Calendar CRUD (separate stack) |
+| `ios-music-player` | Example consumer (iOS) |
+| `amplify-web-app` | Generic forkable web frontend |
+| `aws-cdk-video-convert` | Family DVD ingest + ffmpeg convert |
+| `mileage-expense-tracker` | Separate MET stack |
 
 ## What this stack owns
 - API Gateway (idempotent when used with `deploy.sh` logical-ID pinning)
@@ -40,7 +40,7 @@ Slideshow album layout is controlled by **`publicSlideshowPrefix`** in `config.t
 - Uploads:   900 seconds (15 minutes)
 
 ## Example resource naming (after deploy)
-`{id}` is the `id` in `cognito-s3-stack-893/base/bin/config.ts` when this config omits it. An `id` already set here is kept.
+`{id}` is the `id` in `aws-cdk-cognito-s3-base/base/bin/config.ts` when this config omits it. An `id` already set here is kept.
 
 - Stack: `DropboxStack-{id}`
 - API Gateway name: `{id}-dropbox-api`
@@ -51,7 +51,7 @@ Fill in real IDs only in **gitignored** `backend/bin/config.ts` — never commit
 ## Example `config.ts` shape (do not copy real IDs into git)
 ```ts
 export const config = {
-  // id comes from cognito-s3-stack-893/base/bin/config.ts
+  // id comes from aws-cdk-cognito-s3-base/base/bin/config.ts
   awsRegion:     "us-east-1",
   userPoolId:    "us-east-1_XXXXXXXXX",
   privateBucket: "your-private-bucket-name",
@@ -85,7 +85,7 @@ cd backend
 | GET | /files | Cognito | List files and folders (`hasMp3s`, `hasImages`, `hasFiles`, `hasSubFolders`) |
 | GET | /files?prefix=X | Cognito | List with prefix |
 | POST | /files | Cognito | Get presigned upload URL (15min). The key must be under the caller's `users/{sub}/` library |
-| POST | /files/share | Cognito | Copy a Mine Music, Photos, or Videos file or folder into `{library}/{sharer name}/` |
+| POST | /files/share | Cognito | Copy a Mine Music, Photos, or Videos file or folder into All DLIV Users. Admin callers write `{library}/…`. Other callers write `{library}/{sharer name}/` |
 | GET | /files/{key+} | Cognito | Get presigned download URL (12hr) |
 | PATCH | /files | Cognito | Rename in place, or move inside the caller's `users/{sub}/` when `destPrefix` is set. Music, Photos, and Videos roots stay put. A video under `Videos/` can be renamed or moved to another folder under `Videos/` |
 | DELETE | /files/{key+} | Cognito | Delete single file. A shared copy can be deleted only by the user who shared it |
@@ -95,11 +95,11 @@ cd backend
 ## Share with all DLIV users
 `POST /files/share` with `{ "key": "users/{sub}/Videos/Camping/clip.mp4" }`, or a folder key that ends in `/`. The caller must own that key, and it must sit inside their `Music/`, `Photos/`, or `Videos/` library, not on the library root itself.
 
-The copy is placed under a folder named for the sharer. The name comes from the account name, or the email name when no account name is set: `users/{sub}/Videos/Camping/clip.mp4` becomes `Videos/Wenner2026/Camping/clip.mp4`. A folder can be shared when it contains files and no folders inside it. That copy includes those files. The personal original stays. If that shared file or folder already exists, the call returns 409 and copies nothing. Files larger than 5 GB are rejected.
+The destination depends on the caller's Cognito groups from `event.requestContext.authorizer.claims["cognito:groups"]`. API Gateway may pass that claim as a string or an array. A caller whose groups include `admin` shares without a sharer prefix: `users/{sub}/Videos/Camping/clip.mp4` becomes `Videos/Camping/clip.mp4`, `users/{sub}/Photos/Florence/` becomes `Photos/Florence/`, and `users/{sub}/Music/1973 Rupert/track.mp3` becomes `Music/1973 Rupert/track.mp3`. Any other caller still gets a folder named for the sharer. The name comes from the account name, or the email name when no account name is set: `users/{sub}/Videos/Camping/clip.mp4` becomes `Videos/Wenner2026/Camping/clip.mp4`. The handler reads the group from the Cognito authorizer claims only. A folder can be shared when it contains files and no folders inside it. That copy includes those files. The personal original stays. If that shared file or folder already exists, the call returns 409 and copies nothing. Files larger than 5 GB are rejected. Existing shared objects stay where they are.
 
 Each copied object stores S3 user metadata `owner` set to the caller's Cognito sub. Only that user can remove or empty that shared copy. `POST /files` rejects any key outside `users/{sub}/`, so All DLIV Users receives new files and folders only through `POST /files/share`. `PATCH /files` still rejects a rename of shared Music, Photos, or any file that is not a video. A video file under `Videos/` (`.mp4`, `.m4v`, `.mov`, or `.webm`) can be renamed in place or moved to another folder that also starts with `Videos/`. Shared objects already there with no `owner` metadata can still be removed by any signed-in user.
 
-The Mine menu item is **Share on DLIV** in `web-app-893`. Deploy this API from `backend/` with `./scripts/deploy.sh`. That updates the API the site already calls. The menu is static JavaScript, so it appears only after Amplify rebuilds `dliv-web` and `scripts/assemble.sh` clones the `web-app-893` branch named by `TEMPLATE_REF`. A push to `web-app-893` does not start that build.
+The Mine menu item is **Share on DLIV** in `amplify-web-app`. Deploy this API from `backend/` with `./scripts/deploy.sh`. That updates the API the site already calls, including the admin share path. The website Share on DLIV menu does not need a rebuild for this path change. The menu is static JavaScript, so it appears only after Amplify rebuilds `dliv-web` and `scripts/assemble.sh` clones the `amplify-web-app` branch named by `TEMPLATE_REF`. A push to `amplify-web-app` does not start that build.
 
 ## API routes — slideshow (public)
 | Method | Path | Auth | Description |
@@ -109,7 +109,7 @@ The Mine menu item is **Share on DLIV** in `web-app-893`. Deploy this API from `
 
 ## Structure
 ```
-dropbox-893/
+aws-cdk-dropbox/
 ├── backend/
 │   ├── bin/
 │   │   ├── app.ts

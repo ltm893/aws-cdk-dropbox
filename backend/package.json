@@ -1,7 +1,7 @@
 {
-  "name": "dropbox-893-backend",
+  "name": "aws-cdk-dropbox",
   "version": "1.0.0",
-  "description": "dropbox-893 CDK stack — private file manager add-on for cognito-s3-stack-893",
+  "description": "aws-cdk-dropbox CDK stack — private file manager add-on for aws-cdk-cognito-s3-base",
   "scripts": {
     "build":  "tsc",
     "deploy": "npx cdk deploy",

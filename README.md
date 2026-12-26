@@ -1,12 +1,12 @@
-# dropbox-893
+# aws-cdk-dropbox
 
-CDK add-on that deploys a **private file-manager API** (Cognito-protected) and a **public slideshow API** on top of an existing **Cognito User Pool** and **S3 buckets**. Intended to sit beside **`cognito-s3-stack-893`** (or any deployment that gives you a pool + buckets).
+CDK add-on that deploys a **private file-manager API** (Cognito-protected) and a **public slideshow API** on top of an existing **Cognito User Pool** and **S3 buckets**. Intended to sit beside **`aws-cdk-cognito-s3-base`** (or any deployment that gives you a pool + buckets).
 
 Amplify is **not** used for this backend — run **`deploy.sh`** from your machine or CI; APIs are **API Gateway + Lambda**.
 
 ## Features
 
-- **`/files`** — list, presigned upload/download, delete, and `POST /files/share` (private bucket; Cognito JWT). Uploads stay in the caller's library. Share copies a Music, Photos, or Videos file or folder into `{library}/{name}/`, using the account name or the email name. The personal copy stays, and only that user can remove the shared copy. A video under `Videos/` can be renamed or moved to another folder under `Videos/`. Other shared files cannot.
+- **`/files`** — list, presigned upload/download, delete, and `POST /files/share` (private bucket; Cognito JWT). Uploads stay in the caller's library. Share copies a Music, Photos, or Videos file or folder into All DLIV Users. A caller in the Cognito `admin` group writes `{library}/…` with no sharer folder. Any other caller writes `{library}/{name}/`, using the account name or the email name. The personal copy stays, and only that user can remove the shared copy. Existing shared objects stay where they are. A video under `Videos/` can be renamed or moved to another folder under `Videos/`. Other shared files cannot. Live API path changes take effect after `backend/scripts/deploy.sh`.
 - **`GET /albums`** — list album prefixes (public bucket; no auth)
 - **`GET /albums/{album}`** — list image URLs in an album (public bucket; no auth)
 - **`GET /demos`** — list public images, PDFs, and MP4s under `demos/` (no auth)
@@ -25,12 +25,12 @@ S3 buckets are **referenced only**; this stack does **not** create or delete the
 ## Quick start
 
 ```bash
-git clone <your-fork-or-repo-url>
-cd dropbox-893/backend
+git clone https://github.com/ltm893/aws-cdk-dropbox.git
+cd aws-cdk-dropbox/backend
 
 cp bin/config.example.ts bin/config.ts
 # Edit bin/config.ts — set userPoolId, privateBucket, publicBucket.
-# id comes from the sibling cognito-s3-stack-893/base/bin/config.ts.
+# id comes from the sibling aws-cdk-cognito-s3-base/base/bin/config.ts.
 # and optionally publicSlideshowPrefix (e.g. "images/" when albums sit under that prefix).
 
 npm install
@@ -54,7 +54,7 @@ From `backend/`:
 
 ## Integrating with the base stack
 
-If you use **cognito-s3-stack-893**, deploy that first. `id` is read from that repo's `base/bin/config.ts` when this config omits it. Take **`user_pool_id`** and bucket names from **`base_outputs.json`** into **`bin/config.ts`**.
+If you use **aws-cdk-cognito-s3-base**, deploy that first. `id` is read from that repo's `base/bin/config.ts` when this config omits it. Take **`user_pool_id`** and bucket names from **`base_outputs.json`** into **`bin/config.ts`**.
 
 `deploy.sh` creates the app client `{id}-dropbox-client` with `ALLOW_USER_PASSWORD_AUTH` and writes it to **`dropbox_outputs.json`**. The website copies these fields into Amplify:
 

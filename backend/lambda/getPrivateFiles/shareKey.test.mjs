@@ -2,6 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   assertRenameInPersonalLibrary,
+  callerIsAdmin,
+  cognitoGroupsFromClaims,
   isSharedVideoFile,
   assertUploadInOwnLibrary,
   isSharedLibraryKey,
@@ -9,6 +11,7 @@ import {
   metadataWithOwner,
   shareDestForKey,
   shareFolderContentsError,
+  shareOwnerFolderForCaller,
   shareOwnerFolderName,
   sharedOwnerFromMetadata,
 } from "./shareKey.mjs";
@@ -33,6 +36,49 @@ test("an album folder copies under the sharer's name", () => {
 test("music nested under an album keeps that album", () => {
   const out = shareDestForKey(`users/${user}/Music/1973 Rupert/track.mp3`, user, undefined, "Wenner2026");
   assert.equal(out.destKey, "Music/Wenner2026/1973 Rupert/track.mp3");
+});
+
+test("an admin share omits the sharer folder", () => {
+  const file = shareDestForKey(`users/${user}/Videos/Camping/clip.mp4`, user);
+  assert.equal(file.destKey, "Videos/Camping/clip.mp4");
+  assert.equal(file.folder, false);
+  assert.equal(file.library, "Videos");
+  assert.equal(file.owner, "");
+  const album = shareDestForKey(`users/${user}/Photos/Florence/`, user, undefined, "");
+  assert.equal(album.destKey, "Photos/Florence/");
+  assert.equal(album.folder, true);
+  const track = shareDestForKey(`users/${user}/Music/1973 Rupert/track.mp3`, user);
+  assert.equal(track.destKey, "Music/1973 Rupert/track.mp3");
+});
+
+test("admin group claims skip the sharer folder and user claims keep it", () => {
+  const userClaims = { name: "Wenner 2026", email: "other@gmail.com", "cognito:groups": "user" };
+  const adminString = { name: "Wenner 2026", "cognito:groups": "admin" };
+  const adminArray = { name: "Wenner 2026", "cognito:groups": ["user", "admin"] };
+  const adminList = { name: "Wenner 2026", "cognito:groups": "user,admin" };
+  assert.equal(callerIsAdmin(userClaims), false);
+  assert.equal(callerIsAdmin(adminString), true);
+  assert.equal(callerIsAdmin(adminArray), true);
+  assert.equal(callerIsAdmin(adminList), true);
+  assert.equal(callerIsAdmin({ "cognito:groups": "[admin]" }), true);
+  assert.equal(callerIsAdmin({}), false);
+  assert.deepEqual(cognitoGroupsFromClaims({ "cognito:groups": ["admin"] }), ["admin"]);
+  assert.equal(shareOwnerFolderForCaller(userClaims, user), "Wenner 2026");
+  assert.equal(shareOwnerFolderForCaller(adminString, user), "");
+  const userPlan = shareDestForKey(
+    `users/${user}/Videos/Camping/clip.mp4`,
+    user,
+    undefined,
+    shareOwnerFolderForCaller(userClaims, user),
+  );
+  const adminPlan = shareDestForKey(
+    `users/${user}/Videos/Camping/clip.mp4`,
+    user,
+    undefined,
+    shareOwnerFolderForCaller(adminArray, user),
+  );
+  assert.equal(userPlan.destKey, "Videos/Wenner 2026/Camping/clip.mp4");
+  assert.equal(adminPlan.destKey, "Videos/Camping/clip.mp4");
 });
 
 test("a shared folder must contain files and no nested folders", () => {
@@ -66,7 +112,9 @@ test("library roots and other people's files are rejected", () => {
   assert.throws(() => shareDestForKey(`users/${other}/Videos/clip.mp4`, user, undefined, "Wenner2026"), /your library/);
   assert.throws(() => shareDestForKey(`users/${user}/Notes/a.txt`, user, undefined, "Wenner2026"), /Only Music, Photos, and Videos/);
   assert.throws(() => shareDestForKey(`users/${user}/Videos/clip.mp4`, "", undefined, "Wenner2026"), /Sign in required/);
-  assert.throws(() => shareDestForKey(`users/${user}/Videos/clip.mp4`, user), /needs a name/);
+  assert.throws(() => shareDestForKey(`users/${user}/Videos/clip.mp4`, user, undefined, "Wenner/2026"), /needs a name/);
+  assert.throws(() => shareDestForKey(`users/${user}/Videos/`, user), /inside the library/);
+  assert.throws(() => shareDestForKey(`users/${other}/Videos/clip.mp4`, user), /your library/);
 });
 
 test("shared library keys are the root Music, Photos, and Videos folders", () => {

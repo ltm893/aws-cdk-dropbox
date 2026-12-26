@@ -28,7 +28,7 @@ import {
   metadataWithOwner,
   shareDestForKey,
   shareFolderContentsError,
-  shareOwnerFolderName,
+  shareOwnerFolderForCaller,
   sharedOwnerFromMetadata,
 } from "./shareKey.mjs";
 
@@ -365,7 +365,7 @@ function isSharePath(event) {
 async function shareWithAll(event) {
   const body = JSON.parse(event.body ?? "{}");
   const claims = event.requestContext?.authorizer?.claims || {};
-  const ownerFolder = shareOwnerFolderName({ ...claims, sub: userSub(event) || claims.sub });
+  const ownerFolder = shareOwnerFolderForCaller(claims, userSub(event));
   const plan = shareDestForKey(body.key, userSub(event), RESERVED_SHARED_PREFIXES, ownerFolder);
   if (plan.folder) await sharePrefix(plan.fromKey, plan.destKey, userSub(event));
   else await shareFile(plan.fromKey, plan.destKey, userSub(event));
