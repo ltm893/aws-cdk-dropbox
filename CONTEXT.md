@@ -1,6 +1,6 @@
 # CONTEXT.md — aws-cdk-dropbox
 # Read this first at the start of every session.
-# Last updated: 2026-12-22
+# Last updated: 2026-12-28
 
 ## What this repo is
 Standalone add-on for aws-cdk-cognito-s3-base.
@@ -107,7 +107,8 @@ The Mine menu item is **Share on DLIV** in `amplify-web-app`. Deploy this API fr
 | GET | /albums | none | List slideshow albums |
 | GET | /albums/{album} | none | List photos in album |
 | GET | /slideshow-preview/s/{album} | none | HTML preview with the album name and first photo |
-| GET | /slideshow-preview/u/{owner}/{slug} | none | HTML preview with the user slideshow name and first photo |
+| GET | /slideshow-preview/u/{owner}/{slug} | none | HTML preview with the user slideshow name and share photo. The share photo is `coverPhoto` on the album when that file is still in the slideshow; otherwise the first photo |
+| PATCH | /shared-albums/{owner}/{slug} | Cognito | Set `coverPhoto` to a filename already in that slideshow. Only the publisher can set it |
 
 ## Structure
 ```

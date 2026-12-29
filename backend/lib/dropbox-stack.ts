@@ -251,6 +251,7 @@ export class DropboxStack extends cdk.Stack {
     sharedAlbums.addResource("mine").addMethod("GET", sharedAlbumsIntegration, authOptions);
     const sharedAlbum = sharedAlbums.addResource("{owner}").addResource("{slug}");
     sharedAlbum.addMethod("GET", sharedAlbumsIntegration);
+    sharedAlbum.addMethod("PATCH", sharedAlbumsIntegration, authOptions);
     sharedAlbum.addMethod("DELETE", sharedAlbumsIntegration, authOptions);
     const sharedAlbumPhotos = sharedAlbum.addResource("photos");
     sharedAlbumPhotos.addMethod("POST", sharedAlbumsIntegration, authOptions);

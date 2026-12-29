@@ -8,6 +8,7 @@ import {
   isPreviewImage,
   objectPublicGETUrl,
   previewHtml,
+  previewImageUrl,
   usersOpenPath,
 } from "./previewPage.mjs";
 
@@ -97,7 +98,7 @@ export const handler = async (event) => {
         200,
         previewHtml({
           title,
-          imageUrl: photos[0]?.url || "",
+          imageUrl: previewImageUrl(photos),
           openPath: familyOpenPath(album),
         }),
       );
@@ -111,7 +112,7 @@ export const handler = async (event) => {
         200,
         previewHtml({
           title,
-          imageUrl: photos[0]?.url || "",
+          imageUrl: previewImageUrl(photos, manifest?.coverPhoto),
           openPath: usersOpenPath(owner, slug),
         }),
       );

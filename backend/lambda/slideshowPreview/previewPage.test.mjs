@@ -4,6 +4,7 @@ import {
   expandPreviewOwner,
   familyOpenPath,
   previewHtml,
+  previewImageUrl,
   usersOpenPath,
 } from "./previewPage.mjs";
 
@@ -37,4 +38,15 @@ test("a compact owner id expands back to the slideshow owner", () => {
 test("preview open paths keep the slideshow query links", () => {
   assert.equal(familyOpenPath("Lewis Clark"), "/?s=Lewis%20Clark");
   assert.equal(usersOpenPath("abc-123", "reunion"), "/?u=abc-123/reunion");
+});
+
+test("a user slideshow preview uses the chosen share photo", () => {
+  const photos = [
+    { filename: "one.jpeg", url: "https://example.com/one.jpeg" },
+    { filename: "two.jpeg", url: "https://example.com/two.jpeg" },
+  ];
+  assert.equal(previewImageUrl(photos, "two.jpeg"), "https://example.com/two.jpeg");
+  assert.equal(previewImageUrl(photos, "missing.jpeg"), "https://example.com/one.jpeg");
+  assert.equal(previewImageUrl(photos, ""), "https://example.com/one.jpeg");
+  assert.equal(previewImageUrl([], "two.jpeg"), "");
 });

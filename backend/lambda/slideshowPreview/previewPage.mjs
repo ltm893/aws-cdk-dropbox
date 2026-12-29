@@ -42,6 +42,16 @@ export function usersOpenPath(owner, slug) {
   return `/?u=${encodeURIComponent(String(owner || "").trim())}/${encodeURIComponent(String(slug || "").trim())}`;
 }
 
+export function previewImageUrl(photos, coverPhoto) {
+  const list = Array.isArray(photos) ? photos : [];
+  const cover = String(coverPhoto || "").trim();
+  if (cover) {
+    const match = list.find((photo) => photo?.filename === cover);
+    if (match?.url) return match.url;
+  }
+  return list[0]?.url || "";
+}
+
 export function previewHtml({ title, imageUrl, openPath }) {
   const name = escapeHtml(String(title || "").trim() || "Slideshow");
   const image = escapeHtml(String(imageUrl || "").trim());
