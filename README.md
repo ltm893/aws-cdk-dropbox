@@ -9,6 +9,7 @@ Amplify is **not** used for this backend — run **`deploy.sh`** from your machi
 - **`/files`** — list, presigned upload/download, delete, and `POST /files/share` (private bucket; Cognito JWT). Uploads stay in the caller's library. Share copies a Music, Photos, or Videos file or folder into All DLIV Users. A caller in the Cognito `admin` group writes `{library}/…` with no sharer folder. Any other caller writes `{library}/{name}/`, using the account name or the email name. The personal copy stays, and only that user can remove the shared copy. Existing shared objects stay where they are. A video under `Videos/` can be renamed or moved to another folder under `Videos/`. Other shared files cannot. Live API path changes take effect after `backend/scripts/deploy.sh`.
 - **`GET /albums`** — list album prefixes (public bucket; no auth)
 - **`GET /albums/{album}`** — list image URLs in an album (public bucket; no auth)
+- **`GET /slideshow-preview/s/{album}`** and **`GET /slideshow-preview/u/{owner}/{slug}`** — HTML preview with the slideshow name and first photo, then opens the slideshow
 - **`GET /demos`** — list public images, PDFs, and MP4s under `demos/` (no auth)
 - **`POST /demos`** — signed-in user gets a presigned PUT for one image, PDF, or MP4
 - **`GET /pumps/embed`** — signed-in user gets a Power BI embed token. Created only when `pumpsEmbed.clientSecret` is set in `config.ts`. Same Cognito authorizer as `/files`. The secret stays in that file.

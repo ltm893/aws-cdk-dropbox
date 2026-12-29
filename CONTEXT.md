@@ -106,6 +106,8 @@ The Mine menu item is **Share on DLIV** in `amplify-web-app`. Deploy this API fr
 |--------|------|------|-------------|
 | GET | /albums | none | List slideshow albums |
 | GET | /albums/{album} | none | List photos in album |
+| GET | /slideshow-preview/s/{album} | none | HTML preview with the album name and first photo |
+| GET | /slideshow-preview/u/{owner}/{slug} | none | HTML preview with the user slideshow name and first photo |
 
 ## Structure
 ```
