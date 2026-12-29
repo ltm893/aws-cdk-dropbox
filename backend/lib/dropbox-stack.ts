@@ -251,6 +251,7 @@ export class DropboxStack extends cdk.Stack {
     sharedAlbums.addResource("mine").addMethod("GET", sharedAlbumsIntegration, authOptions);
     const sharedAlbum = sharedAlbums.addResource("{owner}").addResource("{slug}");
     sharedAlbum.addMethod("GET", sharedAlbumsIntegration);
+    sharedAlbum.addMethod("PATCH", sharedAlbumsIntegration, authOptions);
     sharedAlbum.addMethod("DELETE", sharedAlbumsIntegration, authOptions);
     const sharedAlbumPhotos = sharedAlbum.addResource("photos");
     sharedAlbumPhotos.addMethod("POST", sharedAlbumsIntegration, authOptions);
@@ -300,6 +301,27 @@ export class DropboxStack extends cdk.Stack {
     albums.addMethod("GET", new apigateway.LambdaIntegration(getDlivPhotoBucketsLambda));
     const album = albums.addResource("{album}");
     album.addMethod("GET", new apigateway.LambdaIntegration(getDlivPhotosLambda));
+
+    const slideshowPreviewLambda = new lambda.Function(this, "SlideshowPreview", {
+      runtime:     lambda.Runtime.NODEJS_20_X,
+      handler:     "handler.handler",
+      code:        lambda.Code.fromAsset(path.join(__dirname, "../lambda/slideshowPreview")),
+      environment: {
+        PUBLIC_BUCKET:             config.publicBucket,
+        PUBLIC_SLIDESHOW_PREFIX:   publicSlideshowPrefix,
+      },
+      timeout:     cdk.Duration.seconds(10),
+    });
+    slideshowPreviewLambda.addToRolePolicy(publicBucketReadPolicy);
+    const slideshowPreview = api.root.addResource("slideshow-preview");
+    slideshowPreview.addResource("s").addResource("{album}").addMethod(
+      "GET",
+      new apigateway.LambdaIntegration(slideshowPreviewLambda),
+    );
+    slideshowPreview.addResource("u").addResource("{owner}").addResource("{slug}").addMethod(
+      "GET",
+      new apigateway.LambdaIntegration(slideshowPreviewLambda),
+    );
 
     // ── Outputs ───────────────────────────────────────────────────────────────
     new cdk.CfnOutput(this, "DropboxApiUrl",        { value: api.url });

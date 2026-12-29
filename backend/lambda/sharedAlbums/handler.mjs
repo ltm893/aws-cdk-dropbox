@@ -50,6 +50,9 @@ export const handler = async (event) => {
     if (method === "POST") {
       return await publishAlbum(event);
     }
+    if (method === "PATCH" && owner && slug) {
+      return await setCoverPhoto(event, owner, slug);
+    }
     if (method === "DELETE" && owner && slug && (event.pathParameters?.filename || /\/photos$/.test(resource))) {
       return await removePhotos(event, owner, slug);
     }
@@ -178,6 +181,7 @@ async function addPhotos(event, owner, slug) {
     ownerLabel: String(body.ownerLabel || manifest.ownerLabel || tokenLabel).trim().slice(0, 80) || tokenLabel,
     photoCount: result.photoCount,
     sources: result.sources,
+    coverPhoto: keptCoverPhoto(manifest.coverPhoto, result.filenames),
     updatedAt: now,
     createdAt: manifest.createdAt || now,
   };
@@ -222,6 +226,7 @@ async function writeAlbumFromKeys({
     sourcePrefix: sourcePrefix || existing?.sourcePrefix || "",
     photoCount: copied.photoCount,
     sources: copied.sources,
+    coverPhoto: keptCoverPhoto(existing?.coverPhoto, copied.filenames),
     createdAt: existing?.createdAt || now,
     updatedAt: now,
   };
@@ -287,6 +292,7 @@ async function copyKeysIntoAlbum({ destPrefix, keys, sources = {}, replaceAll = 
     skipped,
     sources: nextSources,
     photoCount: photos.length,
+    filenames: photos.map((photo) => photo.filename),
   };
 }
 
@@ -356,6 +362,7 @@ async function removePhotos(event, owner, slug) {
     ...manifest,
     sources,
     photoCount: remaining.length,
+    coverPhoto: keptCoverPhoto(manifest.coverPhoto, remaining.map((photo) => photo.filename)),
     updatedAt: now,
     createdAt: manifest.createdAt || now,
   };
@@ -388,6 +395,43 @@ async function unpublishAlbum(event, owner, slug) {
   return respond(200, { deleted: manifest.id });
 }
 
+async function setCoverPhoto(event, owner, slug) {
+  const { ownerId } = claimsFrom(event);
+  if (ownerId !== owner) {
+    return respond(403, { error: "Only the publisher can set the share photo for this slideshow" });
+  }
+  const manifest = await readManifest(owner, slug);
+  if (!manifest) return respond(404, { error: "Slideshow not found" });
+  const body = parseBody(event.body);
+  const filename = fileNameFromKey(String(body.coverPhoto || "").trim());
+  if (!filename || !isImageName(filename)) {
+    return respond(400, { error: "coverPhoto is required" });
+  }
+  const destPrefix = albumPrefix(owner, slug);
+  const photos = await listPublicPhotos(destPrefix);
+  if (!photos.some((photo) => photo.filename === filename)) {
+    return respond(404, { error: "Photo not found in this slideshow" });
+  }
+  const now = new Date().toISOString();
+  const next = {
+    ...manifest,
+    coverPhoto: filename,
+    updatedAt: now,
+    createdAt: manifest.createdAt || now,
+  };
+  await putJson(PUBLIC_BUCKET, `${destPrefix}manifest.json`, next);
+  return respond(200, {
+    album: { ...publicAlbumView(next), sourcePrefix: next.sourcePrefix || "" },
+  });
+}
+
+function keptCoverPhoto(coverPhoto, filenames) {
+  const filename = fileNameFromKey(String(coverPhoto || "").trim());
+  if (!filename) return "";
+  const present = new Set(Array.isArray(filenames) ? filenames : []);
+  return present.has(filename) ? filename : "";
+}
+
 function publicAlbumView(album) {
   return {
     id: album.id,
@@ -396,6 +440,7 @@ function publicAlbumView(album) {
     ownerId: album.ownerId,
     ownerLabel: album.ownerLabel || "",
     photoCount: album.photoCount || 0,
+    coverPhoto: String(album.coverPhoto || "").trim(),
     createdAt: album.createdAt || "",
     updatedAt: album.updatedAt || "",
   };
